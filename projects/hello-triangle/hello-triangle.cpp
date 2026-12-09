@@ -207,7 +207,7 @@ struct Options {
     uint32_t height = kDefaultHeight;
     bool headless = false;
     bool validate = false;
-    std::string outputPath = "triangle-r.ppm";
+    std::string outputPath = "hello-triangle.ppm";
     bool outputExplicit = false;
 };
 
@@ -259,8 +259,10 @@ void appendQuad(
 SceneGeometry buildSceneGeometry(bool linearizeForSrgb) {
     SceneGeometry geo;
 
-    // Teal #1abc9c = rgb(26, 188, 156)
-    const Vec3 teal = makeColor(0x1a, 0xbc, 0x9c, linearizeForSrgb);
+    // RGB primary corner colors: Red, Green, Blue
+    const Vec3 red = makeColor(0xff, 0x00, 0x00, linearizeForSrgb);
+    const Vec3 green = makeColor(0x00, 0xff, 0x00, linearizeForSrgb);
+    const Vec3 blue = makeColor(0x00, 0x00, 0xff, linearizeForSrgb);
     const Vec3 white = makeColor(0xff, 0xff, 0xff, linearizeForSrgb);
 
     // 1. Equilateral triangle (circumradius = 0.85, shifted down slightly for visual balance)
@@ -269,9 +271,9 @@ SceneGeometry buildSceneGeometry(bool linearizeForSrgb) {
     const float halfBase = rTri * (std::sqrt(3.0f) * 0.5f);
 
     const uint32_t triBase = static_cast<uint32_t>(geo.vertices.size());
-    geo.vertices.push_back({{0.0f, triCenterY - rTri}, teal});
-    geo.vertices.push_back({{halfBase, triCenterY + 0.5f * rTri}, teal});
-    geo.vertices.push_back({{-halfBase, triCenterY + 0.5f * rTri}, teal});
+    geo.vertices.push_back({{0.0f, triCenterY - rTri}, red});
+    geo.vertices.push_back({{halfBase, triCenterY + 0.5f * rTri}, green});
+    geo.vertices.push_back({{-halfBase, triCenterY + 0.5f * rTri}, blue});
     geo.indices.insert(geo.indices.end(), {triBase, triBase + 1, triBase + 2});
 
     // 2. Vector-tessellated uppercase geometric sans-serif 'R' centered inside the triangle
@@ -1011,7 +1013,7 @@ void renderWindowedX11(const Options& opts) {
         BlackPixel(display, screen),
         WhitePixel(display, screen));
 
-    XStoreName(display, window, "Teal (#1abc9c) Equilateral Triangle + R [Vulkan]");
+    XStoreName(display, window, "RGB Equilateral Triangle + R [Vulkan]");
     Atom wmDelete = XInternAtom(display, "WM_DELETE_WINDOW", False);
     XSetWMProtocols(display, window, &wmDelete, 1);
     XSelectInput(display, window, ExposureMask | KeyPressMask | StructureNotifyMask);
